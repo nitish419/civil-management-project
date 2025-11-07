@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicLink - Civil Management Solutions</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* Custom animations for hero section */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 1s ease-out forwards; }
+        .animate-fade-in {
+            animation: fadeInDown 1s ease-out forwards;
+            animation-delay: 0.3s;
+            opacity: 0; /* Start hidden */
+        }
+        /* Modal specific styles */
+        .modal-overlay { background-color: rgba(17, 24, 39, 0.75); }
+        .modal-content {
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.3s ease-out;
+        }
+        .modal-content.show { transform: scale(1); opacity: 1; }
+        
+        /* Loading Spinner (used by both) */
+        .loading-spinner {
+            border-top-color: #3B82F6; /* blue-500 */
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+        }
+        @-webkit-keyframes spin {
+            0% { -webkit-transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); }
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- ADMIN STYLES --- */
+        .status-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-submitted { background-color: #FEF3C7; color: #92400E; } /* Amber */
+        .status-emailed { background-color: #D1FAE5; color: #065F46; } /* Green */
+    </style>
+</head>
+<body class="min-h-screen bg-gray-100 font-sans text-gray-800">
+
+    <!-- =========== CIVILIAN PAGE CONTENT =========== -->
+    <div id="civil-page-content">
+        <!-- Header -->
+        <header class="bg-white shadow-lg py-4 px-6 md:px-12 fixed w-full z-20">
+            <div class="container mx-auto flex justify-between items-center">
+                <!-- Logo/Site Title -->
+                <a href="#" class="text-2xl font-extrabold text-blue-700 rounded-md p-2 hover:bg-blue-50 transition duration-300">
+                    CivicLink
+                </a>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 focus:outline-none focus:text-blue-700">
+                        <svg class="w-8 h-8 menu-icon-open" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <svg class="w-8 h-8 menu-icon-close hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation - Desktop -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50">Home</a>
+                    <a href="#solutions" class="text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50">Solutions</a>
+                    <a href="#mission" class="text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50">Our Mission</a>
+                    <a href="#report-issue" class="text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50">Report Issue</a>
+                    <!-- *** UPDATED LINK TO TOGGLE PAGE *** -->
+                    <a href="#" id="admin-login-link" class="text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50">Admin</a>
+                </nav>
+            </div>
+
+            <!-- Navigation - Mobile -->
+            <nav id="mobile-menu" class="md:hidden mt-4 bg-white border-t border-gray-200 py-4 px-6 space-y-4 hidden">
+                <a href="#home" class="block text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50 mobile-menu-link">Home</a>
+                <a href="#solutions" class="block text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50 mobile-menu-link">Solutions</a>
+                <a href="#mission" class="block text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50 mobile-menu-link">Our Mission</a>
+                <a href="#report-issue" class="block text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50 mobile-menu-link">Report Issue</a>
+                <!-- *** UPDATED LINK TO TOGGLE PAGE *** -->
+                <a href="#" id="admin-login-link-mobile" class="block text-gray-700 hover:text-blue-700 font-medium transition duration-300 rounded-md p-2 hover:bg-blue-50 mobile-menu-link">Admin</a>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section id="home" class="relative bg-gradient-to-br from-blue-600 to-cyan-500 text-white py-32 md:py-48 flex items-center justify-center text-center overflow-hidden">
+            <!-- ... hero content ... -->
+            <div class="relative z-10 max-w-4xl mx-auto px-6">
+                <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6 animate-fade-in-up">
+                    Building Smarter Cities, Together.
+                </h1>
+                <p class="text-lg md:text-xl mb-10 opacity-90 animate-fade-in">
+                    Innovative civil management solutions for resilient infrastructure and vibrant communities.
+                </p>
+                <a href="#solutions" class="inline-block bg-white text-blue-700 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-100 transform hover:scale-105 transition duration-300 ease-in-out">
+                    Discover Our Solutions
+                </a>
+            </div>
+        </section>
+
+        <!-- Solutions Section -->
+        <section id="solutions" class="py-16 md:py-24 bg-gray-100">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-12">Our Integrated Solutions</h2>
+                
+                <!-- Main grid of solution cards -->
+                <div id="solution-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                    <!-- Solution Card 1 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-2 border border-gray-200 cursor-pointer" onclick="showSolutionDetail('solution-detail-smart-infrastructure')">
+                        <!-- ... icon ... -->
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Smart Infrastructure</h3>
+                        <p class="text-gray-600">Leveraging IoT and data analytics for efficient and resilient urban infrastructure.</p>
+                    </div>
+                    <!-- Solution Card 2 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-2 border border-gray-200 cursor-pointer" onclick="showSolutionDetail('solution-detail-sustainable-planning')">
+                        <!-- ... icon ... -->
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Sustainable Urban Planning</h3>
+                        <p class="text-gray-600">Designing eco-friendly urban spaces that promote green living and resource efficiency.</p>
+                    </div>
+                    <!-- Solution Card 3 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-2 border border-gray-200 cursor-pointer" onclick="showSolutionDetail('solution-detail-public-services')">
+                        <!-- ... icon ... -->
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Efficient Public Services</h3>
+                        <p class="text-gray-600">Optimizing service delivery through digital transformation and citizen-centric approaches.</p>
+                    </div>
+                    <!-- Solution Card 4 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-2 border border-gray-200 cursor-pointer" onclick="showSolutionDetail('solution-detail-disaster-resilience')">
+                        <!-- ... icon ... -->
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Disaster Resilience</h3>
+                        <p class="text-gray-600">Building robust systems and strategies to mitigate and respond to natural disasters.</p>
+                    </div>
+                    <!-- Solution Card 5 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-2 border border-gray-200 cursor-pointer" onclick="showSolutionDetail('solution-detail-community-engagement')">
+                        <!-- ... icon ... -->
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Community Engagement Platforms</h3>
+                        <p class="text-gray-600">Facilitating transparent communication and citizen participation in governance.</p>
+                    </div>
+                    <!-- Solution Card 6 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition duration-300 transform hover:-translate-y-2 border border-gray-200 cursor-pointer" onclick="showSolutionDetail('solution-detail-policy-consulting')">
+                        <!-- ... icon ... -->
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Policy & Governance Consulting</h3>
+                        <p class="text-gray-600">Providing expert advice on public policy development and effective governance strategies.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <script src="https://cdn.botpress.cloud/webchat/v3.2/inject.js" defer></script>
+                    <script src="https://files.bpcontent.cloud/2025/07/25/17/20250725175419-U10VTS6Q.js" defer></script>
+                </div>
+
+                <!-- Solution Detail Pages (Initially Hidden) -->
+                <!-- Smart Infrastructure Detail Page -->
+                <div id="solution-detail-smart-infrastructure" class="solution-detail-content hidden text-left mt-16 p-8 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <!-- ... detail content ... -->
+                    <button class="back-to-solutions-button bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-700 transition duration-300" onclick="hideSolutionDetail()">
+                        Back to Solutions
+                    </button>
+                </div>
+                <!-- Sustainable Urban Planning Detail Page -->
+                <div id="solution-detail-sustainable-planning" class="solution-detail-content hidden text-left mt-16 p-8 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <!-- ... detail content ... -->
+                    <button class="back-to-solutions-button bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-700 transition duration-300" onclick="hideSolutionDetail()">
+                        Back to Solutions
+                    </button>
+                </div>
+                <!-- Efficient Public Services Detail Page -->
+                <div id="solution-detail-public-services" class="solution-detail-content hidden text-left mt-16 p-8 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <!-- ... detail content ... -->
+                    <button class="back-to-solutions-button bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-700 transition duration-300" onclick="hideSolutionDetail()">
+                        Back to Solutions
+                    </button>
+                </div>
+                <!-- Disaster Resilience Detail Page -->
+                <div id="solution-detail-disaster-resilience" class="solution-detail-content hidden text-left mt-16 p-8 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <!-- ... detail content ... -->
+                    <button class="back-to-solutions-button bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-700 transition duration-300" onclick="hideSolutionDetail()">
+                        Back to Solutions
+                    </button>
+                </div>
+                <!-- Community Engagement Platforms Detail Page -->
+                <div id="solution-detail-community-engagement" class="solution-detail-content hidden text-left mt-16 p-8 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <!-- ... detail content ... -->
+                    <button class="back-to-solutions-button bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-700 transition duration-300" onclick="hideSolutionDetail()">
+                        Back to Solutions
+                    </button>
+                </div>
+                <!-- Policy & Governance Consulting Detail Page -->
+                <div id="solution-detail-policy-consulting" class="solution-detail-content hidden text-left mt-16 p-8 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <!-- ... detail content ... -->
+                    <button class="back-to-solutions-button bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg hover:bg-blue-700 transition duration-300" onclick="hideSolutionDetail()">
+                        Back to Solutions
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Mission Section -->
+        <section id="mission" class="py-16 md:py-24 bg-blue-700 text-white">
+            <!-- ... mission content ... -->
+             <div class="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="text-center lg:text-left">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6">Our Mission</h2>
+                    <p class="text-lg mb-6 leading-relaxed opacity-90">
+                        At CivicLink, our mission is to empower local governments and communities...
+                    </p>
+                    <a href="#chatbot-contact" class="inline-block mt-8 bg-white text-blue-700 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-100 ...">
+                        Join Our Vision
+                    </a>
+                </div>
+                <img
+                    src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtdMrXiHO0LkenX9vGDdzBvtMlphIT9tUWAw&s"
+                    alt="Our Mission"
+                    class="rounded-xl shadow-lg w-full h-auto object-cover border border-blue-400"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x400/3B82F6/FFFFFF?text=Image+Not+Found';"
+                />
+            </div>
+        </section>
+
+        <!-- Report Issue Section -->
+        <section id="report-issue" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6 max-w-2xl">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">Report a Civic Issue</h2>
+                <p class="text-center text-gray-600 mb-8">See a problem in your community? ...</p>
+                
+                <form id="report-form" class="space-y-4 bg-white p-8 rounded-lg shadow-md border">
+                    <label for="name" class="font-medium text-gray-700">Full Name:</label>
+                    <input type="text" id="name" class="w-full rounded-md border-gray-300 p-3 border" placeholder="e.g., Jane Doe" required>
+                    
+                    <label for="email" class="font-medium text-gray-700">Email:</label>
+                    <input type="email" id="email" class="w-full rounded-md border-gray-300 p-3 border" placeholder="e.g., jane.doe@example.com" required>
+                    
+                    <label for="location" class="font-medium text-gray-700">Location / Area:</label>
+                    <input type="text" id="location" class="w-full rounded-md border-gray-300 p-3 border" placeholder="e.g., Corner of Main St and Park Ave" required>
+                    
+                    <label for="department" class="font-medium text-gray-700">Relevant Department:</label>
+                    <select id="department" class="w-full rounded-md border-gray-300 p-3 border bg-white">
+                        <option>Municipal Corporation</option>
+                        <option>Public Works Department (PWD)</option>
+                        <option>Sanitation Department</option>
+                        <option>Water Supply Board</option>
+                        <option>Electricity Board</option>
+                        <option>Other</option>
+                    </select>
+                    
+                    <label for="issue_type" class="font-medium text-gray-700">Issue Type:</label>
+                    <input type="text" id="issue_type" class="w-full rounded-md border-gray-300 p-3 border" placeholder="e.g., Pothole, Broken Streetlight" required>
+                    
+                    <label for="details" class="font-medium text-gray-700">Details:</label>
+                    <textarea id="details" rows="4" class="w-full rounded-md border-gray-300 p-3 border" placeholder="Please provide as much detail as possible." required></textarea>
+                    
+                    <label for="issue-photo" class="font-medium text-gray-700">Attach Photo (Optional):</label>
+                    <input type="file" id="issue-photo" class="w-full rounded-md border-gray-300 p-3 border ... " accept="image/*">
+                    
+                    <img id="photo-preview" src="" alt="Photo Preview" class="hidden mt-2 rounded-lg max-h-48"/>
+                    
+                    <button type="submit" id="submit-report-btn" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition">Submit Report</button>
+                </form>
+                <!-- This status message is for the report form -->
+                <div id="report-status-message" class="text-sm text-center mt-4 p-2 rounded-md hidden"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========== ADMIN PAGE CONTENT (Initially Hidden) =========== -->
+    <div id="admin-page-content" class="hidden">
+        <header class="bg-white shadow-md py-4 px-6 fixed w-full z-10">
+            <div class="container mx-auto flex justify-between items-center">
+                <!-- *** UPDATED LINK TO TOGGLE PAGE *** -->
+                <a href="#" id="civil-home-link" class="text-2xl font-extrabold text-blue-700">CivicLink</a>
+                <div class="flex items-center space-x-4">
+                    <span id="header-title" class="font-bold text-gray-700">Admin Login</span>
+                    <button id="logout-button" class="bg-red-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition hidden">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container mx-auto pt-24 p-6">
+            <div id="login-section" class="max-w-md mx-auto bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Admin Login</h2>
+                <form id="login-form">
+                    <input type="password" id="password" placeholder="Password" class="w-full rounded-md border border-gray-300 p-3 mb-4" required>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition">Login</button>
+                </form>
+                <!-- *** RENAMED ID *** This status message is for the admin login -->
+                <div id="admin-status-message" class="text-sm text-center mt-4 p-2 rounded-md bg-gray-100 text-gray-600">Initializing...</div>
+            </div>
+            
+            <div id="dashboard-section" class="hidden">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6">Submitted Reports</h2>
+                <div id="reports-container" class="space-y-6">
+                    <div id="loading-indicator" class="flex justify-center items-center h-40">
+                        <div class="loading-spinner w-12 h-12 border-4 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- =========== COMBINED SCRIPT =========== -->
+    <script type="module">
+        // CIVICLINK COMBINED SCRIPT
+        console.log("Running CivicLink Combined Script...");
+
+        // --- Firebase Imports (All modules) ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, query, orderBy, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        // --- Single Firebase Config ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyA3PIFc5OMrR0Y2WsqVxXeyn3b052fqzT0",
+          authDomain: "civiclink-project-1683d.firebaseapp.com",
+          projectId: "civiclink-project-1683d",
+          storageBucket: "civiclink-project-1683d.firebasestorage.app",
+          messagingSenderId: "81236692022",
+          appId: "1:81236692022:web:e24ca1f088a5decfc85c97",
+          measurementId: "G-CZV5YE0VNY"
+        };
+        
+        // --- Global Firebase & App Variables ---
+        let db, auth, storage;
+        let unsubscribeFromReports;
+        const ADMIN_PASSWORD = 'admin';
+
+        // --- DOM Elements (All) ---
+        // Page Containers
+        const civilPageContent = document.getElementById('civil-page-content');
+        const adminPageContent = document.getElementById('admin-page-content');
+        
+        // Page Toggles
+        const adminLoginLink = document.getElementById('admin-login-link');
+        const adminLoginLinkMobile = document.getElementById('admin-login-link-mobile');
+        const civilHomeLink = document.getElementById('civil-home-link');
+
+        // Civil Page Elements
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const openIcon = document.querySelector('.menu-icon-open');
+        const closeIcon = document.querySelector('.menu-icon-close');
+        const solutionCardsGrid = document.getElementById('solution-cards-grid');
+        const detailContents = document.querySelectorAll('.solution-detail-content');
+        const reportForm = document.getElementById('report-form');
+        const reportStatusMessage = document.getElementById('report-status-message');
+        const submitBtn = document.getElementById('submit-report-btn');
+        const issuePhoto = document.getElementById('issue-photo');
+        const photoPreview = document.getElementById('photo-preview');
+
+        // Admin Page Elements
+        const loginSection = document.getElementById('login-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const reportsContainer = document.getElementById('reports-container');
+        const adminStatusMessage = document.getElementById('admin-status-message'); // Renamed
+        const logoutButton = document.getElementById('logout-button');
+        const headerTitle = document.getElementById('header-title');
+        const loginForm = document.getElementById('login-form');
+        const passwordInput = document.getElementById('password');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        // --- Page Navigation Logic ---
+        const showAdminPage = () => {
+            civilPageContent.classList.add('hidden');
+            adminPageContent.classList.remove('hidden');
+            window.scrollTo(0, 0); // Scroll to top
+        };
+        
+        const showCivilPage = () => {
+            adminPageContent.classList.add('hidden');
+            civilPageContent.classList.remove('hidden');
+            window.scrollTo(0, 0); // Scroll to top
+        };
+
+        // --- Single Firebase Init ---
+        const initFirebase = async () => {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                storage = getStorage(app);
+                await signInAnonymously(auth);
+                console.log("Firebase (Auth, Firestore, Storage) is ready.");
+                setAdminStatus("Successfully connected to Firebase!", false);
+            } catch (error) {
+                if (error.code !== 'app/duplicate-app') {
+                    console.error("Firebase Init Error:", error);
+                    setAdminStatus(`Connection Failed: ${error.message}`, true);
+                    setReportStatus(`Connection Failed: ${error.message}`, true);
+                }
+            }
+        };
+
+        // --- CIVIL PAGE FUNCTIONS ---
+        const setReportStatus = (message, isError = false) => {
+            reportStatusMessage.textContent = message;
+            reportStatusMessage.className = `text-sm text-center mt-4 p-2 rounded-md ${isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
+            reportStatusMessage.classList.remove('hidden');
+        };
+
+        const submitReport = async (event) => {
+            event.preventDefault();
+            const photoFile = issuePhoto.files[0];
+            
+            const reportData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                location: document.getElementById('location').value,
+                department: document.getElementById('department').value,
+                issue_type: document.getElementById('issue_type').value,
+                details: document.getElementById('details').value,
+                timestamp: serverTimestamp(),
+                status: 'Submitted',
+                imageUrl: null
+            };
+
+            if (!reportData.name || !reportData.email || !reportData.location || !reportData.issue_type || !reportData.details) {
+                setReportStatus('Please fill out all fields before submitting.', true);
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            setReportStatus('Submitting your report...', false);
+
+            try {
+                if (photoFile) {
+                    setReportStatus('Uploading photo...', false);
+                    const storageRef = ref(storage, `report_images/${Date.now()}-${photoFile.name}`);
+                    const uploadResult = await uploadBytes(storageRef, photoFile);
+                    reportData.imageUrl = await getDownloadURL(uploadResult.ref);
+                    setReportStatus('Photo uploaded, submitting report...', false);
+                }
+
+                await addDoc(collection(db, "reports"), reportData);
+                setReportStatus('Success! Your report has been submitted.', false);
+                reportForm.reset();
+                photoPreview.classList.add('hidden');
+            } catch (error) {
+                console.error("Submission/Upload Error:", error);
+                setReportStatus(`Submission Error: ${error.message}`, true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Report';
+            }
+        };
+
+        window.showSolutionDetail = (detailId) => {
+            solutionCardsGrid.classList.add('hidden');
+            detailContents.forEach(content => content.classList.add('hidden'));
+            const activeDetail = document.getElementById(detailId);
+            if (activeDetail) activeDetail.classList.remove('hidden');
+        };
+
+        window.hideSolutionDetail = () => {
+            detailContents.forEach(content => content.classList.add('hidden'));
+            solutionCardsGrid.classList.remove('hidden');
+        };
+
+        // --- ADMIN PAGE FUNCTIONS ---
+        const setAdminStatus = (message, isError = false) => {
+            adminStatusMessage.textContent = message;
+            adminStatusMessage.classList.toggle('bg-red-100', isError);
+            adminStatusMessage.classList.toggle('text-red-700', isError);
+            adminStatusMessage.classList.toggle('bg-green-100', !isError);
+            adminStatusMessage.classList.toggle('text-green-700', !isError);
+            adminStatusMessage.classList.remove('hidden');
+        };
+
+        const fetchReports = () => {
+            if (!db) return;
+            const q = query(collection(db, "reports"), orderBy("timestamp", "desc"));
+            
+            unsubscribeFromReports = onSnapshot(q, (querySnapshot) => {
+                const reports = [];
+                querySnapshot.forEach((doc) => reports.push({ id: doc.id, ...doc.data() }));
+                renderReports(reports);
+            }, (error) => {
+                console.error("Error fetching reports:", error);
+                reportsContainer.innerHTML = `<p class="text-center text-red-500">Failed to load reports: ${error.message}</p>`;
+            });
+        };
+        
+        const getDepartmentEmail = (department) => {
+            const emailMap = {
+                'Municipal Corporation': 'feedback@punecorporation.org',
+                'Public Works Department (PWD)': 'jsser.pwd@maharashtra.gov',
+                'Sanitation Department': 'feedback@punecorporation.org',
+                'Water Supply Board': 'ms-mjp@mah.gov',
+                'Electricity Board': 'customercare@mahadiscom',
+                'Other': 'support-in@google.com'
+            };
+            return emailMap[department] || 'general.issues@example.gov';
+        };
+        
+        const renderReports = (reports) => {
+            loadingIndicator.style.display = 'none';
+            reportsContainer.innerHTML = '';
+            if (reports.length === 0) {
+                reportsContainer.innerHTML = `<p class="text-center text-gray-500 p-4 bg-white rounded-lg shadow-md">No reports submitted yet.</p>`;
+                return;
+            }
+
+            reports.forEach(report => {
+                const reportElement = document.createElement('div');
+                reportElement.className = 'bg-white p-6 rounded-lg shadow-md border';
+                const reportDate = report.timestamp ? new Date(report.timestamp.toMillis()).toLocaleString() : 'No date';
+                
+                const status = report.status || 'Submitted';
+                const statusClass = status.toLowerCase() === 'emailed' ? 'status-emailed' : 'status-submitted';
+
+                reportElement.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">${report.issue_type}</h3>
+                        <span class="status-tag ${statusClass}">${status}</span>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500 mb-2">${reportDate}</p>
+                    <p class="text-gray-600 mb-1"><strong>Location:</strong> ${report.location}</p>
+                    <p class="text-gray-600 mb-1"><strong>Department:</strong> ${report.department}</p>
+
+                    <p class="text-gray-600 mb-1"><strong>From:</strong> ${report.name} (${report.email})</p>
+                    <p class="text-gray-600 mt-4"><strong>Details:</strong><br>${report.details}</p>
+                    
+                    ${report.imageUrl ? `
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                            <p class="text-gray-600 font-semibold mb-2">Attached Photo:</p>
+                            <a href="${report.imageUrl}" target="_blank" rel="noopener noreferrer" title="Click to open full image">
+                                <img src="${report.imageUrl}" alt="Report Attachment" class="rounded-lg border border-gray-300 max-w-full md:max-w-sm h-auto cursor-pointer hover:opacity-80 transition">
+                            </a>
+                        </div>
+                    ` : ''}
+
+                    <!-- Removed the button div that was here -->
+                `;
+                reportsContainer.appendChild(reportElement);
+            });
+        };
+
+        /*
+        const queueEmailForSending = async (button) => {
+            button.disabled = true;
+            button.textContent = 'Queuing...';
+            const { reportId, department, issueType, location, details, reporterName, reporterEmail } = button.dataset;
+            const recipientEmail = getDepartmentEmail(department);
+            const subject = `Civic Issue Report: ${issueType} at ${location}`;
+            const body = `
+A new civic issue report has been filed...
+Issue: ${issueType}
+Location: ${location}
+Submitted By: ${reporterName} (${reporterEmail})
+...
+${details}
+...
+            `.trim();
+
+            try {
+                await addDoc(collection(db, "emailQueue"), {
+                    to: recipientEmail,
+                    message: { subject: subject, text: body },
+                    reportId: reportId
+                });
+                const reportRef = doc(db, "reports", reportId);
+                await updateDoc(reportRef, { status: "Emailed" });
+                console.log(`Email for report ${reportId} queued successfully.`);
+            } catch (error) {
+                console.error("Error queuing email:", error);
+                button.disabled = false;
+                button.textContent = 'Queue Email to Department';
+            }
+        };
+        */
+
+        // --- MAIN DOMContentLoaded EVENT LISTENER ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+
+            // --- Page Toggle Listeners ---
+            adminLoginLink.addEventListener('click', (e) => { e.preventDefault(); showAdminPage(); });
+            adminLoginLinkMobile.addEventListener('click', (e) => { e.preventDefault(); showAdminPage(); });
+            civilHomeLink.addEventListener('click', (e) => { e.preventDefault(); showCivilPage(); });
+
+            // --- Civil Page Listeners ---
+            reportForm.addEventListener('submit', submitReport);
+
+            issuePhoto.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        photoPreview.src = event.target.result;
+                        photoPreview.classList.remove('hidden');
+                    }
+                    reader.readDataURL(file);
+                } else {
+                    photoPreview.src = '';
+                    photoPreview.classList.add('hidden');
+                }
+            });
+
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                openIcon.classList.toggle('hidden');
+                closeIcon.classList.toggle('hidden');
+            });
+
+            document.querySelectorAll('.mobile-menu-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    // Close menu if it's a non-toggle link
+                    if (!link.id || link.id !== 'admin-login-link-mobile') {
+                        mobileMenu.classList.add('hidden');
+                        openIcon.classList.remove('hidden');
+                        closeIcon.classList.add('hidden');
+                    }
+                });
+            });
+
+            // --- Admin Page Listeners ---
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (passwordInput.value === ADMIN_PASSWORD) {
+                    loginSection.classList.add('hidden');
+                    dashboardSection.classList.remove('hidden');
+                    logoutButton.classList.remove('hidden');
+                    headerTitle.textContent = 'Admin Dashboard';
+                    adminStatusMessage.classList.add('hidden');
+                    fetchReports(); // Fetch reports only after successful login
+                } else {
+                    setAdminStatus('Incorrect password.', true);
+                }
+            });
+            
+            logoutButton.addEventListener('click', () => {
+                if (unsubscribeFromReports) unsubscribeFromReports();
+                loginSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+                logoutButton.classList.add('hidden');
+                headerTitle.textContent = 'Admin Login';
+                passwordInput.value = '';
+                adminStatusMessage.classList.remove('hidden');
+                setAdminStatus("Please log in to view reports.", false);
+                
+                // Go back to civil page on logout
+                showCivilPage(); 
+            });
+
+            /*
+            reportsContainer.addEventListener('click', (e) => {
+                if (e.target && e.target.classList.contains('send-email-btn')) {
+                    queueEmailForSending(e.target);
+                }
+            });
+            */
+        });
+    </script>
+</body>
+</html>
